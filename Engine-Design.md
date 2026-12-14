@@ -1,6 +1,6 @@
 # Engine Design
 
-Manuscript Mastery runs on **Bliss**, a lightweight browser-based game engine written in C++20 and compiled to WebAssembly, with a thin JavaScript shell and a WebGPU renderer. This page states its design rules as they stand. The engine carries no game: nothing in engine code, tools or docs names a game's nouns, and a game exists in a scene only because objects there carry its components.
+**Bliss** is a lightweight browser-based game engine written in C++20 and compiled to WebAssembly, with a thin JavaScript shell and a WebGPU renderer. Manuscript Mastery is built on it. This page states the engine's design rules as they stand. The engine carries no game: nothing in engine code, tools or docs names a game's nouns, and a game exists in a scene only because objects there carry its components. How Manuscript Mastery builds its rooms and doors on the engine is on the Rooms page, under [How the game uses the engine](Rooms#how-the-game-uses-the-engine).
 
 ## 1. Design philosophy
 
@@ -66,7 +66,7 @@ Human-readable for authoring, binary for run time, plus one snapshot format.
 
 ## 3. Determinism and lockstep
 
-1. **Fixed timestep.** The tick rate is a project setting (`sim_hz`); this game runs at **30 Hz**. Presentation interpolates between the last two sim states.
+1. **Fixed timestep.** The tick rate is a project setting (`sim_hz`, 1 to 240 Hz). Presentation interpolates between the last two sim states.
 2. **Fixed-point math** (fp32.32) for every simulation quantity. Floats appear only in presentation, across one named bridge. Angles use a checked-in sine table; square roots are integer.
 3. **Seeded PRNG per subsystem** (PCG32). A new random roll in one system never perturbs another.
 4. **Deterministic ordering.** Objects iterate in depth-first order; component instances in attach order; types in registration order; multi-peer inputs merge in player order. No hash map, address or float decides an order.
@@ -84,62 +84,91 @@ Meshes blend by instance; sprites, lights, emitters and decals through a per-ent
 - A transport interface with a loopback implementation (solo) and a WebRTC data-channel implementation (reliable, ordered); the sim sees only the interface. Signalling for LAN play is a small standard-library server.
 - Input delay is a fixed project setting in ticks (default 2, range 1 to 6).
 - **Drop-in.** The host's running game is the game; slot 0 is the host, up to three joiners take slots 1 to 3. Membership is a command at an agreed tick, so every peer spawns and removes bodies in the same tick. A joiner receives an exact snapshot (packed, and as a delta against the scene as built) plus the command stream after it, replays silently, and is then admitted. A star topology with the host relaying lets the host speak for a departed peer. Six seconds of silence is a departure. A resync is the same package again.
-- **Session rules.** The save is the host's; joiner file writes are refused. A pause holds only alone. No host migration. Co-op is LAN only.
-- A scene change ends a session, but rooms inside one are additive scenes; a scene change asked from inside a tick is deterministic because the engine holds each peer's next tick until its shell has performed it.
+- **Session rules.** The save is the host's; joiner file writes are refused. A pause holds only alone. No host migration. Sessions run on a local network for now, through the LAN signalling server.
+- A scene change ends a session; a scene change asked from inside a tick is deterministic because the engine holds each peer's next tick until its shell has performed it.
 
-## 4. Regions: only occupied rooms simulate and render
+## 4. Regions: only occupied space simulates and renders
 
-Rooms are large (186 m2 and up, often several storeys), separate places in **one scene**, joined by portal doors.
+One scene can hold many separate, distant spaces. The engine lets only the occupied ones run.
 
-- A `Region` component marks a subtree as a room, awake or dormant. A dormant room is out of the world: no physics, no component ticks, and every presentation list drops it (meshes, lights before the light budget, particles, decals, audio).
-- **Dormant means time stopped, not inactive.** A frozen room forgets nothing; waking resumes bit-exactly. Waking is decided once a tick, at a region boundary, from occupancy.
-- **A dormant room costs nothing per object per tick.** Hash digests fold a sleeping room once; transform writes mark objects so sealed subtrees are skipped; instance lists track only awake objects.
-- **Portals** are deterministic teleports, never sweeps. Rooms never touch: no body or contact spans two rooms. Things that cross (carried books, Novel, a player mid-portal) change room ownership at the portal tick. Followers (a companion) are brought through beside their leader.
-- Doors are **load doors**: a journey fades from black over 0.45 s while the destination loads on the tick its first player arrives.
+- A `Region` component marks a subtree of the scene as one region, with an occupancy box in its own frame. A `RegionOccupant` (typically a player's avatar) keeps a region awake while it is inside. A region can also be held awake or dormant by game code. A scene with no regions behaves as if they did not exist.
+- A dormant region is out of the world: no physics, no component ticks, and every presentation list drops it (meshes, lights before the light budget, particles, decals, audio).
+- **Dormant means time stopped, not inactive.** A frozen region forgets nothing; waking resumes bit-exactly. Which regions are awake is simulation state, decided once a tick at the **region boundary** (after commands and before physics) and announced on the sim bus.
+- **A dormant region costs nothing per object per tick.** The tick hash folds a sleeping region once, as a digest; transform writes mark objects so sealed subtrees are skipped; instance lists track only awake objects.
+
+### Moving between regions
+
+- **`world_teleport`** moves an object and its subtree to a world pose under a new parent in one step. It is a deterministic teleport, never a sweep: velocity turns with the change of orientation (or is zeroed), a held object's hold goes with it, and the drawn pose snaps rather than sliding across the scene.
+- **Linked transitions.** A `Portal` component pairs an entry point with its destination (and can be disabled). Traversing it, from a tick or as a queued engine command (which brings up to six carried objects along), places the body a set distance in front of the destination, turned to the destination's facing; carried objects keep their pose relative to it. An object that belongs to one region is re-parented into the region it arrives in, so it sleeps with its new region. Regions never touch: no body or contact spans two of them.
+- **Followers.** A `Follower` component brings a companion object through every transition its leader takes, placed at an offset beside the leader's arrival. How it moves between transitions is game code.
 
 ## 5. Residency
 
 Physics and textures are resident only where they are used.
 
-**Physics residency.** A room keeps its physics resident while any player is in it. When the last player leaves, the room goes dormant; after a short grace (90 ticks, 3 s) its physics state is stored out of the simulation heap; when a player enters, it is loaded back at the boundary before physics runs. A step back through a door inside the grace causes neither a store nor a reload.
+**Physics residency** (a project setting, `residency` in `project.json`). A region keeps its physics resident while an occupant is in it. When the last occupant leaves, the region goes dormant; after a grace period (`grace_ticks`, default 90) its physics state is stored out of the simulation heap; when an occupant enters, it is loaded back at the region boundary before physics runs. A return inside the grace causes neither a store nor a reload. With residency on, a scene load attaches physics only for the regions that start occupied.
 
-- At most about four rooms are live (one per player), plus a room inside its grace.
-- Every decision is made from simulation state only (occupancy, grace counters), never memory pressure or frame time, so every peer stores and loads the same rooms on the same tick.
-- A store is canonical bytes (sorted entries, versioned) with a digest that is the same whether a room's physics is live or stored.
-- Records travel with saves, snapshots and join packages; stored rooms stay stored on load.
-- A load that does not fit refuses whole on every peer and retries; the caps make that unreachable in play.
+- The pools are sized for the resident set: in the steady state, one region per player, plus a region inside its grace.
+- Every decision is made from simulation state only (occupancy, grace counters), never memory pressure or frame time, so every peer stores and loads the same regions on the same tick.
+- A store is canonical bytes (sorted entries, versioned) with a digest that is the same whether a region's physics is live or stored. An object that moves into a stored region joins its record.
+- Records travel with saves, snapshots and join packages; stored regions stay stored on load.
+- A load that does not fit first stores regions still in their grace; if it still does not fit, it is refused whole on every peer and retried. The caps are meant to make that unreachable.
 - On the web, stored bytes live outside the wasm heap.
 
-**Texture residency.** Textures stream per room: the drawn room and rooms one portal away first, far rooms released after a delay. One bounded fetch queue (6 in flight) serves images. **Distance-based mip residency**: a material whose nearest use is far keeps only lower mip levels (the full chain within about 9 m, 512 texels to about 21 m, 256 beyond); tiers upgrade early and downgrade late so nothing pops or blurs on approach. Normal and ORM maps get their own distance tiers. There is **no per-room cap**: one total byte budget covers everything resident at once, enforced by releasing unused materials first and stepping down the farthest. Half-size normal and ORM maps and a common-size 512 class are on by default. No lossy texture compression (such as block compression) is used without a deliberate decision.
+**Texture residency.** Textures stream per region: the regions being drawn and the regions one `Portal` away first (a game with its own transitions names the regions to prefetch), unused materials released after a delay. One bounded fetch queue (6 in flight) serves images. **Distance-based mip residency**: a material whose nearest use is far keeps only lower mip levels (the full chain within about 9 m, 512 texels to about 21 m, 256 beyond); tiers upgrade early and downgrade late so nothing pops or blurs on approach. Normal and ORM maps get their own distance tiers. There is **no per-region cap**: one total byte budget covers everything resident at once, enforced by releasing unused materials first and stepping down the farthest. Half-size normal and ORM maps and a common-size 512 class are on by default. No lossy texture compression (such as block compression) is used without a deliberate decision.
 
 ## 6. Rendering on WebGPU
 
 - **WebGPU first, WebGL2 as fallback**, behind the same binary draw-list contract: C++ emits sorted draw lists and instance buffers; JavaScript walks them blind. A shared renderer means the editor and a built game cannot light a scene differently. WebGL2 draws only the simple lighting model.
 - **Instancing everywhere**; culling per instance per pass on the CPU; screen-size culling; meshes swap levels of detail by screen coverage. Budget: at most 300 draw calls per frame, about 2 ms of JS submit time at 1080p.
 - **Conventions.** The view-projection matrix is OpenGL-convention; the WebGPU shader remaps depth to 0..w. Camera clip planes are the project's. Each client renders exactly one camera, chosen per player; the lens is presentation and outside the hash. Only one view is rendered per frame.
-- **Two lighting models, chosen per project.** *Simple*: one sun with Lambert and rim, the mesh's own texture, tint and bloom. *Advanced* (this game): point and spot lights with clustered shading, sun cascades, cube shadows for a budgeted few nearest lights (shadow cache, redrawn only when something in a light's reach changes), flicker, emissive, fog, a hemisphere ambient with bounce fill, light shafts, volumetric lamp beams, and `.bmat` materials with base, normal, ORM and emissive maps, layer variants, atlases (up to 1,024 variants in one draw) and material regions.
-- **Painterly, not physically exact:** wrapped diffuse, a modest specular lobe, a falloff that reaches exactly zero at light range. Metals reflect the room; dielectrics keep their look. Sheen and clearcoat are opt-in per material. Specular anti-aliasing widens roughness where a surface turns faster than a pixel can show.
-- **Screen-space ambient occlusion** darkens the ambient only (never lamps, sun or emissive), at half resolution after a depth prepass, with a floor so a dark corner never goes black. Skinned meshes, including the first-person hands, are drawn into the depth prepass. This is the only source of crevice darkening: textures carry no baked light.
-- **A room's mood** grades the day without replacing it (tint, strength, exposure, an additive ambient floor, optional fog), chosen by the camera's room. **Auto-exposure** is metered on the GPU with a percentile window and partial adaptation, so authored moods still read. **Moments** (the endings' grade and the lamp wave) are eased grades with no new pass; the lamp-out schedule is a pure function the simulation can follow deterministically.
-- **Atmosphere:** time-of-day and season keys drive sun, sky, ambient and fog. Window light follows the hour. Particles (dust motes, candle smoke, wisps, embers) and projected decals are presentation. Windows' glass does not cast shadows, so beams pass.
-- **No one-time hitches:** every pipeline compiles asynchronously at device start; until all are in, the frame draws the simple model. Texture uploads are budgeted jobs (about 3 ms a frame); shadow redraws are capped by what they draw.
+
+### Lighting models
+
+A project chooses one in `project.json` (`lighting_model`), with its shadow and streaming budgets in a `lighting` block.
+
+- ***Simple***: one sun with Lambert and rim lighting, the mesh's own texture, tint and bloom.
+- ***Advanced*** (WebGPU only): point and spot lights with clustered shading (up to 256 lights a frame after culling), three sun cascades, cube shadows for a budgeted number of the nearest shadowed lights (each redrawn only when something in its reach changes), light flicker, emissive, exponential fog, a hemisphere ambient with bounce fill, sun shafts and volumetric spot-light beams.
+- **The advanced frame:** shadows, light clustering, an optional depth prepass and half-resolution ambient occlusion, the 4x MSAA scene pass into a floating-point target, shaft and beam passes at half resolution, then post (bloom, exposure, a filmic tone curve, sRGB out).
+- **Shading is artist-bounded rather than physically exact:** wrapped diffuse, a modest GGX specular lobe, and a light falloff that reaches exactly zero at the light's range. Metals reflect the ambient; specular anti-aliasing widens roughness where a surface turns faster than a pixel can show.
+- **Screen-space ambient occlusion** (a quality setting) darkens the ambient only, never direct light or emissive, with a floor so it never goes fully black. Skinned meshes are drawn into the depth prepass.
+
+### Materials
+
+- **`.bmat` materials** (advanced model) carry base colour, normal, ORM (occlusion, roughness, metal) and emissive maps, plus optional sheen and clearcoat lobes, texture addressing and per-material shadow casting.
+- **Variants, atlases and material regions** let many looks share one draw: layer variants, atlases of up to 1,024 variants in one material, and up to three looks on one mesh.
+- **Glass:** a material with opacity under 1 is drawn last, blended and sorted far to near; clear glass casts no shadow.
+- Meshes may be scaled per axis.
+
+### Atmosphere, effects and grading
+
+- **The day:** `Atmosphere` and `AtmosphereKey` components drive sun, sky, ambient and fog by time of day and season.
+- **Particles and decals:** a GPU-simulated `ParticleEmitter` pool and projected `Decal`s, both presentation. The editor ships a few ready-made emitter and decal presets.
+- **Per-region grading:** a `RoomMood` component grades the lighting without replacing it (tint, strength, exposure, an ambient floor, optional fog), chosen by the region the camera is in, with an optional scene-wide default.
+- **Auto-exposure** is metered on the GPU with a percentile window and partial adaptation, so authored grades still read.
+- **Moments:** a full-screen grade eased in and out, and a lamp wave that puts lights out in a scheduled order. Neither needs a new pass, and the wave's schedule is a pure function the simulation can follow.
+
+### Streaming, hitches and quality
+
+- **No one-time hitches:** every pipeline compiles asynchronously at device start; until all are in, the frame draws the simple model. Texture uploads are budgeted jobs (about 3 ms a frame); shadow redraws are capped per frame.
 - **Skinning** runs on the GPU from a joint palette; animation and attachment to sockets are presentation.
+- Texture streaming and mip residency are described under Residency above.
 - **Graphics quality.** The project declares the best look; the player's machine trims it. Four presets trade render scale, shadow lights, shadow resolution, shaft steps, particle density, frame cap, shading and SSAO. Presets keep the project's lighting model. The page picks a preset from what it can see (no WebGPU, a software adapter, a phone or 2 GB: Low; integrated GPU or 4 cores or fewer: Medium; otherwise High; Ultra is never guessed), then benchmarks once and steps down only if frames are long and the GPU is the bound. It never steps up. The lighting tier is the engine's choice, not a player option; render scale and frame cap are the player's. A frame cap skips animation frames, never ticks, so a 30 fps and a 144 fps player run the same game.
 
 ## 7. Physics
 
-Two physics models, chosen per project (`physics_model`): *simple* (positional response) and *advanced* (this game). The advanced solver is scene-free, fixed-point, substepped extended position-based dynamics with a sweep-and-prune broad phase, union-find islands and island sleeping.
+Two physics models, chosen per project (`physics_model`): *simple* (positional response) and *advanced*. The advanced solver is scene-free, fixed-point, substepped extended position-based dynamics with a sweep-and-prune broad phase, union-find islands and island sleeping.
 
 - Nothing of the solver survives a tick: poses live in transforms, and velocity, sleep state, hold target and touching memory in serialised components, so snapshots and saves resume hash-exact even mid-settle.
-- **Contacts outrank the hand:** a held object's hold is a soft, force-capped spring solved before contacts, so a carried book is stopped by a shelf or wall and never ends a substep inside one.
-- A snapped-in item is collidable but not movable (frozen and thawed individually). No continuous collision detection: game code caps throw speed. Convex hulls are supported.
+- **Contacts outrank a hold:** a held object's hold is a soft, force-capped spring solved before contacts, so a carried object is stopped by a wall and never ends a substep inside one.
+- A body can be frozen in place: collidable but not movable (frozen and thawed individually). No continuous collision detection: game code caps throw speed. Convex hulls are supported.
 - **Queries** (raycast, sweep, overlap) are fixed-point simulation and honour layers; the float raycast is for picking only.
 - The solver is sized for what is **awake**, not the scene. Past a budget the gather stops in attach order so every peer leaves out the same bodies. A settle budget caps how many bodies settle in one tick.
-- Measured design point: 32 rooms of about 625 small bodies each (20,000 bodies), one room awake, about 2 ms of sim a tick.
+- Measured design point: 32 regions of about 625 small bodies each (20,000 bodies), one region awake, about 2 ms of sim a tick.
 
 ## 8. Audio engine
 
-WebAudio with `AudioSource`, `AudioListener` and mixer buses (master, music, sfx, voice, ui, ambience). One-shots are fire-and-forget. Beds and stems loop with stored loop points and start together as a group. Reverb belongs to the listener's room, as a crossfade between convolver slots. Audio is presentation and is never hashed. Clips load through a bounded queue (6 in flight); music and long beds stream, short effects stay decoded. A positioned sound in a dormant room is dropped.
+WebAudio with `AudioSource`, `AudioListener` and mixer buses (master, music, sfx, voice, ui, ambience). One-shots are fire-and-forget. Beds and stems loop with stored loop points and start together as a group. Reverb comes from `AudioReverb` zones (a box, or a whole region); the smallest zone holding the listener wins, and a change of zone crossfades between two convolver slots. A sound in a region is heard only while that region is awake and the listener is in it. Audio is presentation and is never hashed. Clips load through a bounded queue (6 in flight); music and long beds stream, short effects stay decoded. A one-shot in a dormant region is dropped.
 
 ## 9. Saves
 
@@ -150,7 +179,7 @@ Saves must survive crashes, full disks and updates. **Every new build loads save
 - **The file.** A checksummed container with magic, version, flags, wall-clock time, game id, a label for the load screen and an LZ-packed body. A truncated, bit-flipped, newer-version or foreign file is refused with a reason, never half-read.
 - **A slot** is three files (current, backup, in-flight). Writing is write, verify, then swap in one transaction: a crash at any point leaves either the old save or the new, never none. A damaged current save falls back to the backup. A full store reports a plain-language message and retries with back-off.
 - **Export and import** move a save between browsers; an import is refused if damaged, from another game or from a newer version.
-- A save keeps the stored physics records of dormant rooms; stored rooms stay stored on load.
+- A save keeps the stored physics records of dormant regions; stored regions stay stored on load.
 - Autosave is a timer on the host; joiners are a no-op.
 
 ## 10. The editor
@@ -160,8 +189,8 @@ A browser app served by the local dev server that embeds the same engine WebAsse
 - **Scenes** load and save as XML; compile-and-play launches the runtime. One hierarchy shows the real object graph including UI objects (no visible root). The inspector is generated from the component registry, so the inspector, XML writer, binary compiler and agent API all read one source of truth.
 - Assets drop onto the inspector; a model attaches a mesh renderer. Undo and redo operate on the XML document, never on live sim state. Play mode snapshots and restores exactly, and gives the UI the pointer first, as the player does.
 - The editor flies its own camera, which is never a scene object. Edits go through one authoring protocol of ops, shared by the UI, the REST API and the agent tools.
-- **Every room must be visible and modifiable in the editor.** The standard: can the user repeat the process in the editor, and modify the result there?
-- A project is source (`project.json` plus scenes); `.bsb` files are generated. The room box of a region can be fitted to the room's colliders by an editor op.
+- **Everything in a scene must be visible and modifiable in the editor.** The standard: can the user repeat the process in the editor, and modify the result there? In the editor nothing is frozen: every region shows as built.
+- A project is source (`project.json` plus scenes); `.bsb` files are generated. A region's occupancy box can be fitted to its colliders by an editor op.
 - Game components stop ticking while an editor is authoring.
 
 ## 11. Agent interface

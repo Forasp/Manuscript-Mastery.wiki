@@ -2,7 +2,7 @@
 
 Design reference for the library's rooms: how they work, then every room in index order, by act. A room's section gives its id, what it holds in the Order, what it asks of the player, and its doors. It states rules and subjects, never solutions.
 
-Clue ids (`C-nn`) are never explained here; see [Spoilers](Spoilers.md). Puzzle tiers: **E** explicit (the room says what to do), **H** hinted (a prompt or note points the way), **S** silent (no prompt; the room reacts when the work is done). Puzzles marked "effect only" are internal triggers with no prompt of their own.
+Clue ids (`C-nn`) are never explained here; see [Spoilers](Spoilers). Puzzle tiers: **E** explicit (the room says what to do), **H** hinted (a prompt or note points the way), **S** silent (no prompt; the room reacts when the work is done). Puzzles marked "effect only" are internal triggers with no prompt of their own.
 
 ## How rooms work
 
@@ -20,6 +20,14 @@ Clue ids (`C-nn`) are never explained here; see [Spoilers](Spoilers.md). Puzzle 
 - A lock is a condition on flags, abilities, shelved books, clues, renown, pamor and restoration. **Renown** and **pamor** are the ledger's two currencies; **house N%** is the whole library's places put right; **a room >=N%** is that room's own restoration. Taking a door pays its cost and sets its flag.
 - Doors inside a room (a stair flight, a loft ladder) are portals too: the keeper does not climb, and the ladder takes you up and down.
 - Every room is reachable from the Vestibule. The Vestibule, the Long Stair, the Cellar Archive and the Chronicle Stacks are the hubs.
+
+### How the game uses the engine
+The engine's general machinery is on the [Engine-Design](Engine-Design) page. Manuscript Mastery builds its rooms and doors on it like this:
+- **Each room is an engine region.** The room's root object carries a `Region` whose box surrounds the room, and every player's body is a region occupant. So only rooms with a player in them simulate and render, and an empty room is frozen exactly as it was left.
+- **Doors are the game's own component, built on the engine's teleport.** Taking a door checks the door graph's lock, then moves the player to the far end, facing into that room, with whatever they are holding. The view fades up from black over 0.45 s.
+- **Doors are load doors.** The physics of the room behind a door is loaded on the tick its first player arrives, under the fade. Physics residency is on, with the engine's default 3-second grace (90 ticks at 30 Hz), so stepping back through a door straight away costs nothing.
+- **What crosses a door** is held, bagged or thrown books, Novel and the players themselves. Each becomes part of the room it arrives in at that tick. Novel is an engine follower of the player it is following, so it comes through every door beside them.
+- In co-op at most four rooms are live, one per player.
 
 ### Gates by restoration
 - The first room opens the second at about 25% of itself; later rooms open at about 50% of the room they open from; a few key gates need 75-100%.
@@ -402,4 +410,4 @@ Rooms 23-29.
 - **Opens:** `flag:ending-reached`, set once any ending is tried. The endings are not exclusive, so it locks nothing out.
 - **Puzzles:** none. Shelving its last book completes the library.
 - **Doors:** Vestibule (entrance, from the Vestibule's outer doors).
-- See [Spoilers](Spoilers.md) for the wing's role in the endings.
+- See [Spoilers](Spoilers) for the wing's role in the endings.

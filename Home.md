@@ -4,10 +4,6 @@ A first-person, physics-driven tidying game set in a ruined occult library. You 
 
 Manuscript Mastery runs in the browser on its own engine, **Bliss** (WebGPU). It is an original work: no names, characters, text or art come from any other game.
 
-## §1 Pitch
-
-The mood is literate, esoteric and melancholy: a library that is itself a character, with warmth in the act of restoring it. The play is hands-on and physical: grab, look, place, with magic that makes the tidying faster. Nothing is timed, nothing can be lost, and there is no fail state.
-
 | | |
 |---|---|
 | Camera | First person, 3D |
@@ -17,7 +13,7 @@ The mood is literate, esoteric and melancholy: a library that is itself a charac
 | Platform | Web, on the game's own site |
 | Players | Solo, or LAN co-op for up to four |
 
-### Design pillars
+## Design pillars
 
 1. **Every object has a place, and the place means something.** Correct placement is the core verb, and puzzles grow out of it.
 2. **Every book is worth opening.** Each has real text tied to its subject, its curse or boon, and the library's mystery.
@@ -39,7 +35,7 @@ Manuscript Mastery ships on **Advanced** for both. The simulation runs at 30 Hz 
 ## Solo and co-op
 
 - **Solo** is the whole game. Every system on [Play](Play) works alone.
-- **Co-op** is LAN-only at launch. The host is the librarian (the *exemplar*); up to three joiners are summoned *simulacra* (*fair copies*) who look like the keeper and share the host's abilities. Nothing is shared: each body has its own hands, bag and Commonplace Book, and what a copy learns is *collated* back into the host when it leaves. The host owns the save. See [Play §4.9](Play#49-multiplayer-the-simulacra) and [Co-op](Co-op).
+- **Co-op** is LAN-only at launch. The host is the librarian (the *exemplar*); up to three joiners are summoned *simulacra* (*fair copies*) who look like the keeper and share the host's abilities. Nothing is shared: each body has its own hands, bag and Commonplace Book, and what a copy learns is *collated* back into the host when it leaves. The host owns the save. See [Multiplayer on the Play page](Play#49-multiplayer-the-simulacra) and [Co-op](Co-op).
 
 ## Contents
 

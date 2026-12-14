@@ -1,6 +1,6 @@
 # Spoilers
 
-**SPOILER WARNING.** This page states the game's whole mystery, every clue, all three endings, the hidden fourth Closed Stack and the epilogue. The game is built so that a player assembles this truth from books, margins and rooms over the whole playthrough. Reading further spoils that. For rooms without spoilers, see [Rooms](Rooms.md).
+**SPOILER WARNING.** This page states the game's whole mystery, every clue, all three endings, the hidden fourth Closed Stack and the epilogue. The game is built so that a player assembles this truth from books, margins and rooms over the whole playthrough. Reading further spoils that. For rooms without spoilers, see [Rooms](Rooms).
 
 One rule shapes everything below: **the green hand is inference only.** The truth is that the green hand is the player, from an earlier turn. No book, card, plate, note, hint, ending line or interface text ever says so or nearly says so. Each clue gives a piece, and the player joins the pieces or does not.
 
@@ -41,7 +41,7 @@ Registers are counted by surviving volume, not by keeper or century. Eleven stan
 | VI | Ki Jaladri, a court poet | The words teja and pamor; ciphers in Class 4. |
 | VII | The Seventh, forgotten | A blank register. |
 | VIII | Mekhitar of Ani, a clockmaker | The house clocks; the Automaton Workshop. |
-| IX | Hannelore Quist, a lumen engineer from a possible future | The Lens Room. |
+| IX | Hannelore Quist, a lumen engineer from an alternative timeline where magic and technology mix | The Lens Room. |
 | X | Erasmus Tull, an antiquary | Tea chests; died after a fall on the Long Stair. |
 | XI | Morgan Flett | The Order on paper; the unfinished Complete Catalogue; pencil everywhere. |
 
@@ -99,7 +99,7 @@ Every clue has an id. A book may carry only clues scheduled for its room's act o
 | C-30 | Turn together: what happens if the player goes with them. | optional | IV |
 | C-31 | The player's own childhood notebook, in green ink. | optional | IV |
 | C-32 | Flett once burned a letter to the player, and it came back through the Drop. | optional | IV |
-| C-33 | The Ninth Keeper watched her own future's books go still: what keeping costs. | optional | III |
+| C-33 | The Ninth Keeper watched the books of her own timeline go still: what keeping costs. | optional | III |
 | C-34 | The player was the First Keeper: the First's last cord is tied in green thread. Hinted, never confirmed. | optional | I seed, IV |
 
 ### Rules the clues follow

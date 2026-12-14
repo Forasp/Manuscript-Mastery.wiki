@@ -4,7 +4,7 @@ The look of Manuscript Mastery, stated as rules. The numbers behind them live in
 
 ## 1. Direction: stylized painterly
 
-The library is a character, so it looks hand-made by one hand. Every object, from a clay tablet to a book from a future where magic and engines mixed, is painted with the same brush, palette and light logic. That unity lets many eras read as one place.
+The library is a character, so it looks hand-made by one hand. Every object, from a clay tablet to a book from an alternative timeline where magic and engines mixed, is painted with the same brush, palette and light logic. That unity lets many eras read as one place.
 
 "Painterly" means brushwork, palette and simplified shapes. It does not mean baked shading.
 
@@ -30,6 +30,15 @@ No texture carries light, shadow or ambient occlusion. All of it comes from the 
 - Crevice darkening comes only from the engine's live SSAO.
 
 Treat any occlusion or shading found inside a texture as a bug.
+
+### How the game uses the renderer
+
+The engine's renderer is described on the [Engine-Design](Engine-Design) page. Manuscript Mastery uses it like this:
+
+- **The advanced lighting model**, so the lamps are the light: candles and lamps are point and spot lights, the nearest few of them shadowed.
+- **A mood for every room.** Each room carries the engine's per-region grade. Every room's ambient floor is the same deep umber, which is what keeps shadow from ever going black; some rooms also raise their exposure.
+- **The endings** use the engine's moments: an eased full-screen grade and a lamp wave that puts the house's lamps out in turn.
+- **Dust in the air** is an engine particle emitter in each room, and books carry small particle effects of their own.
 
 ## 3. Palette
 

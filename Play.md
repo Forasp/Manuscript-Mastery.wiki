@@ -1,12 +1,12 @@
 # Play
 
-How Manuscript Mastery plays: the core loop and every system. Section numbers (§) are the design bible's own and are kept as anchors, because the game's code and data refer to them (for example "GDD §4.12"). Other pages link here by those numbers. The story's solution and endings are not described here; see [Spoilers](Spoilers).
+How Manuscript Mastery plays: the core loop and every system. The numbered headings follow the design document, whose numbers the game's code and data cite. The story's solution and endings are not described here; see [Spoilers](Spoilers).
 
-**Contents.** [§3 Core loop](#3-core-loop) · [§4.1 Rooms](#41-rooms) · [§4.2 Books](#42-books) · [§4.3 Curses and boons](#43-curses-and-boons) · [§4.4 Spells, abilities, carrying](#44-spells-abilities-carrying) · [§4.5 Resources](#45-resources-economy) · [§4.6 Crafting](#46-crafting) · [§4.7 Furniture](#47-furniture) · [§4.8 Puzzles](#48-puzzles) · [§4.9 Multiplayer](#49-multiplayer-the-simulacra) · [§4.10 Forbidden rooms](#410-forbidden-rooms) · [§4.11 The Keeper's Order](#411-shelving-the-keepers-order) · [§4.12 Hints](#412-hints-the-journal-and-difficulty) · [§4.13 New Game Plus](#413-new-game-plus-and-speedruns) · [§4.14 Time](#414-days-and-seasons) · [§4.15 Bedroom and Novel](#415-the-keepers-bedroom-and-novel) · [Saves](#saves) · [§5 Interface](#5-interface-principles) · [§5.1 Audio](#51-audio) · [§6 Setting](#6-setting-tone-and-platform) · [§6.1 The ending](#61-the-ending)
+**Contents.** [Core loop](#3-core-loop) · [Rooms](#41-rooms) · [Books](#42-books) · [Curses and boons](#43-curses-and-boons) · [Spells, abilities, carrying](#44-spells-abilities-carrying) · [Resources](#45-resources-economy) · [Crafting](#46-crafting) · [Furniture](#47-furniture) · [Puzzles](#48-puzzles) · [Multiplayer](#49-multiplayer-the-simulacra) · [Forbidden rooms](#410-forbidden-rooms) · [The Keeper's Order](#411-shelving-the-keepers-order) · [Hints](#412-hints-the-journal-and-difficulty) · [New Game Plus](#413-new-game-plus-and-speedruns) · [Time](#414-days-and-seasons) · [Bedroom and Novel](#415-the-keepers-bedroom-and-novel) · [Saves](#saves) · [Interface](#5-interface-principles) · [Audio](#51-audio) · [Setting](#6-setting-tone-and-platform) · [The ending](#61-the-ending)
 
 ---
 
-## §3 Core loop
+## 3. Core loop
 
 ```
 enter a room -> survey the mess -> pick up / identify -> read (optional)
@@ -19,13 +19,13 @@ unlock next room <- spend currency/renown <- place correctly -> currency, renown
 
 | Loop | Scale | What happens |
 |---|---|---|
-| Short | Seconds | Grab, look, place. Feedback is tactile: the held book's row is outlined, a slide says the right slot, a gentle sound says the right row but not yet the slot ([§4.2](#42-books)) |
+| Short | Seconds | Grab, look, place. Feedback is tactile: the held book's row is outlined, a slide says the right slot, a gentle sound says the right row but not yet the slot (see [Books](#42-books)) |
 | Mid | A room, 1 to 2 hours | Restore the room to 100%, solve its puzzles, break or embrace its curses |
-| Long | The game, 25 to 40 hours | Open the library's wings, assemble the mystery, finish the library. Then New Game Plus ([§4.13](#413-new-game-plus-and-speedruns)) |
+| Long | The game, 25 to 40 hours | Open the library's wings, assemble the mystery, finish the library. Then New Game Plus (see [New Game Plus and speedruns](#413-new-game-plus-and-speedruns)) |
 
-## §4 Systems
+## 4. Systems
 
-### §4.1 Rooms
+### 4.1 Rooms
 
 - Each room has a theme, a **mess state** (a seeded scatter over an authored "correct" layout), a set of **home slots** (shelf positions, hooks, plinths, drawers), one or more puzzles and a reward table.
 - **The mess lies flat, in low piles.** Strewn books are never standing. Only a shelved book stands.
@@ -44,14 +44,14 @@ unlock next room <- spend currency/renown <- place correctly -> currency, renown
 |---|---|---|---|---|---|---|---|---|---|---|
 | House restored | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 60% | 75% | 80% |
 
-  - the Closed Stacks open on their spells ([§4.10](#410-forbidden-rooms)); the very last stretch of the library asks for the whole house at 100%;
+  - the Closed Stacks open on their spells (see [Forbidden rooms](#410-forbidden-rooms)); the very last stretch of the library asks for the whole house at 100%;
   - the Vestibule's floor opening is a shut trapdoor until the Undercroft opens.
 
 The roster, layouts and each door's full condition are on [Rooms](Rooms).
 
-### §4.2 Books
+### 4.2 Books
 
-- **Data per book:** title, author, era, call number, physical form, text, currency yield, curse or boon, mystery links, and the **facts it teaches** ([§4.12](#412-hints-the-journal-and-difficulty)).
+- **Data per book:** title, author, era, call number, physical form, text, currency yield, curse or boon, mystery links, and the **facts it teaches** (see [Hints, the journal and difficulty](#412-hints-the-journal-and-difficulty)).
 - **Cataloguing** is reading (optional, yields more, unlocks knowledge) plus shelving in the correct place. Some books are untranslated until you learn a language or craft a lens.
 - **Reading** opens a paginated, typeset page at a readable size, with a quick-close. Turning to the relevant page adds the book's facts to the Commonplace Book. Opening anything is always allowed; consequences are friction, never loss. Marginal notes appear in named hands (a keeper's brown ink, green ink, pencil, and so on), each with its own typeface.
 - **Shelving:**
@@ -62,7 +62,7 @@ The roster, layouts and each door's full condition are on [Rooms](Rooms).
 - **Shelving physics.** A book set into a slot **snaps** into place and is **collidable but not movable** until picked up again (or unshelved by a curse). Full rigid-body physics applies only to books outside shelves: carried, dropped, thrown, stacked on desks and floors. Shelved rows never wake, which keeps dense rooms cheap. Throw speed is capped in game code.
 - **Things with their own place.** Documents, keys and other items have a home that is not a shelf row; it is shown pale while the item is held.
 
-### §4.3 Curses and boons
+### 4.3 Curses and boons
 
 **The curse is the book's, never yours.** No keeper, fair copy or body holds, carries or takes on a curse. A cursed book's curse only stops you handling *that book* properly, sometimes comically (it makes you toss a random book or wander off), until you uncurse it with its remedy or a spell. Let go and you are yourself at once.
 
@@ -78,12 +78,12 @@ The roster, layouts and each door's full condition are on [Rooms](Rooms).
 | darkens | The room's lamps gutter out |
 | attracts / repels | Loose books are drawn toward it or slide away |
 | whispers | What is read near it will not hold still, and teaches nothing |
-| hot, immovable, recursive, possesses | The Closed Stacks' handling curses ([§4.10](#410-forbidden-rooms)). Recursive: it snaps back to where it was lifted as it is let go |
+| hot, immovable, recursive, possesses | The Closed Stacks' handling curses (see [Forbidden rooms](#410-forbidden-rooms)). Recursive: it snaps back to where it was lifted as it is let go |
 
 - **Boons** are only two: **grants** (a book that teaches a spell part or ability when read through) and **auto-sort** (shelved, it sets its neighbours in order).
 - **Remedies:** correct placement, a crafted ward, or a counter-spell. Some curses are better kept: a book that repels others can solve a puzzle.
 
-### §4.4 Spells, abilities, carrying
+### 4.4 Spells, abilities, carrying
 
 **Movement.** Walk at about 2.5 m/s; hold Shift to sprint at about 4.5 m/s; C crouches.
 
@@ -139,7 +139,7 @@ Majors include: Kindle every lamp in the room; Beckon a book by its title even u
 
 Novel's tricks and the satchel are entries in the same upgrade panel but are never composed or cast.
 
-### §4.5 Resources (economy)
+### 4.5 Resources (economy)
 
 - **Teja** is the lore currency: a lingering, fading radiance the Margin gives up as it is understood. It is earned by reading and cataloguing. A wrong guess when shelving yields less.
 - **Pamor** is teja refined. It buys room openings and major spell upgrades.
@@ -149,15 +149,15 @@ Novel's tricks and the satchel are entries in the same upgrade panel but are nev
 - **Library renown** is a long-term meter from restoration. It draws letters, visitors and patrons who bring commissions, rare items and story.
 - Amounts are whole numbers, never negative, and a spend is all-or-nothing.
 
-### §4.6 Crafting
+### 4.6 Crafting
 
 Stations in workshop rooms: **bindery**, **scriptorium**, **chandlery**, **alembic**, **lens bench**. Recipes combine consumables, salvaged items and currency into tools (lenses, wards, inks, keys, book-straps), done physically: place the ingredients on the station.
 
-### §4.7 Furniture
+### 4.7 Furniture
 
 Furniture is movable rigid bodies: heavy and slow to push (Levitate helps). Some placements are puzzles: a reading desk must face the window, an orrery sits under the skylight.
 
-### §4.8 Puzzles
+### 4.8 Puzzles
 
 Three visibility tiers:
 
@@ -165,9 +165,9 @@ Three visibility tiers:
 2. **Hinted:** a note, an odd gap on a shelf, a portrait looking at something.
 3. **Silent:** it resolves just because things are where they belong. No prompt.
 
-Puzzles are data-driven condition graphs over slots, items, lights and room state. Every puzzle declares the **facts** that hint it ([§4.12](#412-hints-the-journal-and-difficulty)). **No puzzle or device gives hints.** Puzzle dials (cipher wheels, date and word wheels, house dials) are ordinary puzzles.
+Puzzles are data-driven condition graphs over slots, items, lights and room state. Every puzzle declares the **facts** that hint it (see [Hints, the journal and difficulty](#412-hints-the-journal-and-difficulty)). **No puzzle or device gives hints.** Puzzle dials (cipher wheels, date and word wheels, house dials) are ordinary puzzles.
 
-### §4.9 Multiplayer: the simulacra
+### 4.9 Multiplayer: the simulacra
 
 - The **host is the librarian**; up to **3 joiners** are summoned **simulacra** who share the host's spells and progression. Drop-in and drop-out at any time.
 - **Lore:** the host is the **exemplar**, joiners are **fair copies**, and leaving is **collation** back into the exemplar.
@@ -180,7 +180,7 @@ Puzzles are data-driven condition graphs over slots, items, lights and room stat
 
 More on [Co-op](Co-op).
 
-### §4.10 Forbidden rooms
+### 4.10 Forbidden rooms
 
 A few late rooms hold knowledge from **dark or twisted timelines** (Stratum IV, *Severed*).
 
@@ -199,7 +199,7 @@ A few late rooms hold knowledge from **dark or twisted timelines** (Stratum IV, 
 - **Possession:** a held possessed book, until its counter-spell is cast, periodically takes control of the keeper: a few steps, then a walk, then grabbing or dropping books, unshelving placed ones, even throwing things. It is paced: a grace period, an episode every 25 to 40 seconds lasting a few seconds, never more than about 15% of the time. Holding Drop for a second releases the book. A Gentle-possession setting softens it.
 - The pairings for Douse, Levitate and Fasten are taught by a plate at the head of the iron-door corridor, before any Stack opens.
 
-### §4.11 Shelving: the Keeper's Order
+### 4.11 Shelving: the Keeper's Order
 
 The Keeper's Order is the game's own classification. It reads like a real call number and adds an axis no real library has: which timeline a book came from. Its fiction is on [The-World](The-World).
 
@@ -234,7 +234,7 @@ The Keeper's Order is the game's own classification. It reads like a real call n
 
 Slot rules are data: a slot may accept a bay of a room, a call-number pattern with wildcards, an exact item, an item kind, or anything. A correct book that breaks its run's order counts as misordered.
 
-### §4.12 Hints, the journal and difficulty
+### 4.12 Hints, the journal and difficulty
 
 **Difficulty changes hints and cues only.** Physics, curses, the economy and puzzles are identical at every difficulty. Difficulty is chosen **once, on the New Game card, and cannot be changed for that save**. There is no difficulty row in Settings and no difficulty key. The save's difficulty decides achievements and speedrun categories.
 
@@ -261,7 +261,7 @@ Slot rules are data: a slot may accept a bay of a room, a call-number pattern wi
 
 **Coverage rule.** Every fact that a puzzle or placement depends on is taught by at least one book reachable before that puzzle. A build-time check enforces it.
 
-### §4.13 New Game Plus and speedruns
+### 4.13 New Game Plus and speedruns
 
 **NG+ unlocks once any ending has been tried**, and is separate from difficulty: any difficulty can be played as NG+, chosen afresh on its own card. When the whole library is complete the run also carries straight into NG+ (see [Spoilers](Spoilers)).
 
@@ -282,7 +282,7 @@ Rooms still have to be bought open, so routing matters even with every spell in 
 
 **After launch:** replay files, online leaderboards and co-op categories. A run is fully described by its seed plus its input log, so nothing in a run may depend on wall-clock time or unseeded randomness.
 
-### §4.14 Days and seasons
+### 4.14 Days and seasons
 
 - Days and seasons advance on **sim ticks of real play time**: the day flows while you play, idling included. It is never wall-clock, so seeded runs stay reproducible.
 - **Lengths:** a day is about 36 minutes of play; a season is 6 days; a house-year is 4 seasons, 24 days (about 15 hours). The main game runs roughly two to three house-years. The game opens on the fourth day of autumn.
@@ -294,7 +294,7 @@ Rooms still have to be bought open, so routing matters even with every spell in 
 - Once the orrery turns by itself, its outer ring shows the house's season.
 - The calendar is per save and follows the host; fair copies live in the exemplar's day. Data conditions use `season:` and `hour:` tests.
 
-### §4.15 The keeper's bedroom and Novel
+### 4.15 The keeper's bedroom and Novel
 
 **The bedroom.** The keeper has their own bedroom, open from the start, reached through a door in the Vestibule's north-west wall past the porter's alcove (a portal like the rest, no lock). It is every keeper's room. It is 16 by 12 m, a smaller mess than the library's (ten home places: pillows, pegs, slippers, jug and basin, candlestick, hearth brush), and **somewhat customizable**:
 - three choices click through art's variants: the bedspread (2), the curtains (3) and the rug (bare boards, rag, or Turkey);
@@ -327,7 +327,7 @@ Rooms still have to be bought open, so routing matters even with every spell in 
 - A quick save can be **exported** as a single file and imported on another browser or machine.
 - Difficulty is fixed per save. The save also keeps a run record for speedrun categories.
 
-## §5 Interface principles
+## 5. Interface principles
 
 - **Diegetic first:** the Commonplace Book, catalogue cards, spine labels and colour bands carry information a HUD would otherwise show.
 - **Reading is comfortable:** paginated, typeset pages at a readable size, with a quick-close. The book is held before the camera with the world behind it.
@@ -355,7 +355,7 @@ Rooms still have to be bought open, so routing matters even with every spell in 
 
 The full list is in Pause > Controls. See [Interface](Interface).
 
-### §5.1 Audio
+### 5.1 Audio
 
 - **Sound effects** for every core verb: pick up, carry, the slide for the right slot, the gentle sound for the right row, wrong placement, page turn, book open and close, shelf slide, furniture drag, footsteps by surface, candles, spell casts, curse stings and loops, boon chimes, crafting stations, doors and locks.
 - **Room tones:** quiet ambient beds that change as the room is restored.
@@ -365,14 +365,14 @@ The full list is in Pause > Controls. See [Interface](Interface).
 
 See [Audio-Direction](Audio-Direction).
 
-## §6 Setting, tone and platform
+## 6. Setting, tone and platform
 
 - **Setting:** the library, **the Margin**, sits somewhat outside time and space. See [The-World](The-World).
 - **Tone:** literate, esoteric, melancholy, with warmth in the act of restoring.
 - **Art:** stylized painterly. No texture carries baked light, shadow or ambient occlusion; all of it comes from the engine at run time. See [Art-Direction](Art-Direction).
 - **Platform:** web, on the game's own site, on the Bliss engine (WebGPU).
 
-### §6.1 The ending
+### 6.1 The ending
 
 The game has a mystery arc and a closing sequence with several endings that can be tried in turn on one save, after which the library is complete and a new game begins. Everything about it is on [Spoilers](Spoilers). Two design rules matter to the systems here:
 
