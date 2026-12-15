@@ -1,6 +1,6 @@
 # Art Direction
 
-The look of Manuscript Mastery, stated as rules. The numbers behind them live in `art/kit_spec.json` and `art/textures/materials.json`.
+The look of Manuscript Mastery, stated as rules. The numbers behind them live in `art/kit_spec.json` and `art/textures/materials.json`. These rules describe the target; most of the art in the game today is placeholder.
 
 ## 1. Direction: stylized painterly
 

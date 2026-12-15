@@ -4,6 +4,8 @@ A first-person, physics-driven tidying game set in a ruined occult library. You 
 
 Manuscript Mastery runs in the browser on its own engine, **Bliss** (WebGPU). It is an original work: no names, characters, text or art come from any other game.
 
+**Status:** the game is in early development. Most of its writing (books, lore, interface text) and art is placeholder, standing in while the game's systems are built, and will be replaced.
+
 | | |
 |---|---|
 | Camera | First person, 3D |

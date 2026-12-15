@@ -1,6 +1,6 @@
 # Spoilers
 
-**SPOILER WARNING.** This page states the game's whole mystery, every clue, all three endings, the hidden fourth Closed Stack and the epilogue. The game is built so that a player assembles this truth from books, margins and rooms over the whole playthrough. Reading further spoils that. For rooms without spoilers, see [Rooms](Rooms).
+**SPOILER WARNING.** This page states the game's whole mystery, every clue, all three endings, the hidden fourth Closed Stack and the epilogue. The game is built so that a player assembles this truth from books, margins and rooms over the whole playthrough. Reading further spoils that. For rooms without spoilers, see [Rooms](Rooms). The mystery below is the design; most of the book text that carries it in the game today is placeholder.
 
 One rule shapes everything below: **the green hand is inference only.** The truth is that the green hand is the player, from an earlier turn. No book, card, plate, note, hint, ending line or interface text ever says so or nearly says so. Each clue gives a piece, and the player joins the pieces or does not.
 

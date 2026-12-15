@@ -1,6 +1,6 @@
 # Rooms
 
-Design reference for the library's rooms: how they work, then every room in index order, by act. A room's section gives its id, what it holds in the Order, what it asks of the player, and its doors. It states rules and subjects, never solutions.
+Design reference for the library's rooms: how they work, then every room in index order, by act. A room's section gives its id, what it holds in the Order, what it asks of the player, and its doors. It states rules and subjects, never solutions. Most of the rooms' writing and art in the game today is placeholder.
 
 Clue ids (`C-nn`) are never explained here; see [Spoilers](Spoilers). Puzzle tiers: **E** explicit (the room says what to do), **H** hinted (a prompt or note points the way), **S** silent (no prompt; the room reacts when the work is done). Puzzles marked "effect only" are internal triggers with no prompt of their own.
 

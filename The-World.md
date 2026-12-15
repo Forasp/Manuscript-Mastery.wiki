@@ -1,6 +1,6 @@
 # The World
 
-This page describes the setting and the shelving scheme. It holds no spoilers about the mystery's solution; the answer is on [Spoilers](Spoilers).
+This page describes the setting and the shelving scheme. It holds no spoilers about the mystery's solution; the answer is on [Spoilers](Spoilers). Most of the lore and book text in the game today is placeholder.
 
 ## The Margin
 
